@@ -8,7 +8,6 @@
 
 inline std::unordered_map<int, std::string> idToSubjectLookup;
 inline std::unordered_map<int, std::string> idToClassLookup;
-//std::unordered_map<int, std::string> idToTeacherLookup; //Optional only class and subject needed
 
 inline String jsonRPCURL = "https://kgs-kirchberg.webuntis.com/WebUntis/jsonrpc.do?school=kgs-kirchberg";
 const inline char* untisURL = "kgs-kirchberg.webuntis.com";
