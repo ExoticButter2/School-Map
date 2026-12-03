@@ -4,6 +4,7 @@
 #include <TimeHandler.h>
 #include <Arduino.h>
 #include <Secrets.h>
+#include <string>
 
 bool ConnectClientToUntis()
 {
@@ -192,8 +193,16 @@ String GetTimeTableToday()
             if (!HandleAuthenticationError(responseJson))
             {
                 timetable = GetTimeTableToday();
+
+                JsonDocument timetableJson;
+
+                CacheTimetable(deserializeJson(timetableJson, timetable)); //cache alternative new timetable
                 return timetable;
             }
+
+            // VALID TIMETABLE JSON PAST HERE
+
+            CacheTimetable(responseJson);
 
             String prettyTimeTable;
 
@@ -208,6 +217,14 @@ String GetTimeTableToday()
 
     httpClient.end();
     return timetable;
+}
+
+void CacheTimetable(JsonDocument timetableJson)
+{
+    for (const JsonPair kv : timetableJson.as<JsonObject>())
+    {
+        Serial.printf("Timetable key: %s", kv.key().c_str());
+    }
 }
 
 bool IsUserAuthenticated()
