@@ -219,11 +219,57 @@ String GetTimeTableToday()
     return timetable;
 }
 
+bool SendMethod(std::string methodName, std::string ID, JsonObject? options)
+{
+    JsonDocument requestBody;
+
+    requestBody["id"] = ID;
+    requestBody["method"] = methodName;
+    requestBody["jsonrpc"] = "2.0"
+
+    if (methodName == "getTimetable")
+    {
+        requestBody["params"]["options"] = options;
+    }
+
+    String requestString;
+    serializeJson(requestBody, requestString);
+
+    int httpResponseCode = httpClient.POST(requestString);
+
+    if (httpResponseCode > 0)
+    {
+        return true;
+    }
+
+    return false;
+}
+
 void CacheTimetable(JsonDocument timetableJson)
 {
+    if (!httpClient.connected()) //need connection to convert ID to name
+    {
+        Serial.println("Connect client to Untis before caching");
+        return;
+    }
+
     for (const JsonPair kv : timetableJson.as<JsonObject>())
     {
-        
+        JsonDocument requestBody;
+
+        requestBody["id"] = "2";
+        requestBody["method"] = "getKlassen";
+
+        String requestString;
+
+        deserializeJson(requestBody, requestString);
+
+        int httpResponseCode = httpClient.POST(requestBody);
+
+        if (kv.key() == "kl") //if class ID
+        {
+            
+        }
         Serial.printf("Timetable key: %s", kv.key().c_str());
     }
 }
