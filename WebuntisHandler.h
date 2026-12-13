@@ -6,6 +6,10 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 
+inline std::unordered_map<int, std::string> classIDToName;
+inline std::unordered_map<int, std::string> subjectIDToName;
+inline std::unordered_map<int, std::string> roomIDToName;
+
 inline String jsonRPCURL = "https://kgs-kirchberg.webuntis.com/WebUntis/jsonrpc.do?school=kgs-kirchberg";
 const inline char* untisURL = "kgs-kirchberg.webuntis.com";
 const inline char* certificate = 
@@ -58,5 +62,9 @@ String GetTimeTableToday();
 
 bool IsUserAuthenticated();
 bool HandleAuthenticationError(JsonDocument jsonToCheck);
+
+void CacheSubjects();
+void CacheRooms();
+void CacheClasses();
 
 #endif

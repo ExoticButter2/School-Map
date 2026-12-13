@@ -21,6 +21,10 @@ void setup()
     {
         if (AuthenticateUntis(Webuntis_User, Webuntis_Password))
         {
+            CacheRooms();
+            CacheClasses();
+            CacheSubjects(); // cache all id to name hashmaps for timetable name lookup
+
             String timeTableString = GetTimeTableToday();
             JsonDocument timeTableJson;
 

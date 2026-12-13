@@ -132,17 +132,18 @@ String GetTimeTableToday()
     if (!IsUserAuthenticated())
         return timetable;
 
-    struct tm timeInfo;
-    
-    if (!SetTimeInfo(&timeInfo))
-        return timetable;
-
     if (!httpClient.begin(client, jsonRPCURL))
     {
-        Serial.println("Failed to connect to authentication");
+        Serial.println("Failed to connect to untis");
+        return timetable;
     }
     else
     {
+        struct tm timeInfo;
+    
+        if (!SetTimeInfo(&timeInfo))
+            return timetable;
+
         char dateBuffer[9];
 
         snprintf(dateBuffer, 
@@ -150,11 +151,11 @@ String GetTimeTableToday()
             "%04d%02d%02d", 
             timeInfo.tm_year + 1900, 
             timeInfo.tm_mon + 1, 
-            timeInfo.tm_mday + 2 //remove addition after testing
+            timeInfo.tm_mday
         );
 
         String date = String(dateBuffer);
-    
+        
         Serial.printf("Current date: %s\n", date.c_str());
 
         httpClient.addHeader("Content-Type", "application/json");
@@ -178,6 +179,8 @@ String GetTimeTableToday()
         String requestString;
         serializeJson(requestBody, requestString);
 
+        Serial.println(requestString);
+
         int httpResponseCode = httpClient.POST(requestString);
 
         if (httpResponseCode > 0)
@@ -188,6 +191,15 @@ String GetTimeTableToday()
             timetable = responseString;
 
             deserializeJson(responseJson, responseString);
+
+            for (JsonObject period : responseJson["result"].as<JsonArray>())
+            {
+                Serial.printf("Subject: %s\n", subjectIDToName[period["su"][0]["id"]].c_str());
+                Serial.printf("For: %s\n", classIDToName[period["kl"][0]["id"]].c_str());
+                Serial.printf("In: %s\n", roomIDToName[period["ro"][0]["id"]].c_str());
+                Serial.printf("From: %d\n", period["startTime"].as<int>());
+                Serial.printf("To: %d\n", period["endTime"].as<int>());
+            }
 
             if (!HandleAuthenticationError(responseJson))
             {
@@ -208,6 +220,168 @@ String GetTimeTableToday()
 
     httpClient.end();
     return timetable;
+}
+
+void CacheSubjects()
+{
+    if (!IsUserAuthenticated())
+        return;
+
+    if (!httpClient.begin(client, jsonRPCURL))
+    {
+        Serial.printf("Failed to connect to untis");
+        return;
+    }
+
+    httpClient.addHeader("Cookie", "JSESSIONID=" + sessionID);
+    httpClient.addHeader("Content-Type", "application/json");
+
+    JsonDocument requestBody;
+    String requestString;
+
+    requestBody["id"] = "2";
+    requestBody["method"] = "getSubjects";
+    requestBody["jsonrpc"] = "2.0";
+
+    serializeJson(requestBody, requestString);
+
+    int httpResponseCode = httpClient.POST(requestString);
+
+    if (httpResponseCode > 0)
+    {
+        String responseString;
+        JsonDocument responseJson;
+
+        responseString = httpClient.getString();
+        deserializeJson(responseJson, responseString);
+
+        serializeJsonPretty(responseJson, responseString);
+
+        Serial.printf("Is Result Array: %d\n", responseJson["result"].is<JsonArray>());
+        Serial.printf("Is Result JsonObject: %d\n", responseJson["result"].is<JsonObject>());
+        Serial.printf("Is element JsonObject: %d\n", responseJson["result"][0].is<JsonObject>());
+
+        for (JsonObject subject : responseJson["result"].as<JsonArray>())
+        {
+            int subjectID = subject["id"];
+            std::string subjectName = subject["name"];
+
+            subjectIDToName[subjectID] = subjectName;
+            Serial.printf("Stored ID %d as subject: %s\n", subjectID, subjectName.c_str());
+        }
+
+        Serial.println("Cached all subjects");
+    }
+    else
+    {
+        Serial.printf("Failed to send http response: %s\n", httpClient.errorToString(httpResponseCode).c_str());
+    }
+
+    httpClient.end();
+}
+
+void CacheRooms()
+{
+    if (!IsUserAuthenticated())
+        return;
+
+    if (!httpClient.begin(client, jsonRPCURL))
+    {
+        Serial.printf("Failed to connect to untis");
+        return;
+    }
+
+    httpClient.addHeader("Cookie", "JSESSIONID=" + sessionID);
+    httpClient.addHeader("Content-Type", "application/json");
+
+    JsonDocument requestBody;
+    String requestString;
+
+    requestBody["id"] = "2";
+    requestBody["method"] = "getRooms";
+    requestBody["jsonrpc"] = "2.0";
+
+    serializeJson(requestBody, requestString);
+
+    int httpResponseCode = httpClient.POST(requestString);
+
+    if (httpResponseCode > 0)
+    {
+        String responseString;
+        JsonDocument responseJson;
+
+        responseString = httpClient.getString();
+        deserializeJson(responseJson, responseString);
+
+        for (JsonObject room : responseJson["result"].as<JsonArray>())
+        {
+            int roomID = room["id"];
+            std::string roomName = room["name"];
+
+            roomIDToName[roomID] = roomName;
+            Serial.printf("Stored ID %d as room: %s\n", roomID, roomName.c_str());
+        }
+
+        Serial.println("Cached all rooms");
+    }
+    else
+    {
+        Serial.printf("Failed to send http response: %s\n", httpClient.errorToString(httpResponseCode).c_str());
+    }
+
+    httpClient.end();
+}
+
+void CacheClasses()
+{
+    if (!IsUserAuthenticated())
+        return;
+
+    if (!httpClient.begin(client, jsonRPCURL))
+    {
+        Serial.printf("Failed to connect to untis");
+        return;
+    }
+
+    httpClient.addHeader("Cookie", "JSESSIONID=" + sessionID);
+    httpClient.addHeader("Content-Type", "application/json");
+
+    JsonDocument requestBody;
+    String requestString;
+
+    requestBody["id"] = "2";
+    requestBody["method"] = "getKlassen";
+    requestBody["jsonrpc"] = "2.0";
+
+    serializeJson(requestBody, requestString);
+
+    int httpResponseCode = httpClient.POST(requestString);
+
+    if (httpResponseCode > 0)
+    {
+        String responseString;
+        JsonDocument responseJson;
+
+        responseString = httpClient.getString();
+        deserializeJson(responseJson, responseString);
+
+        for (JsonObject classData : responseJson["result"].as<JsonArray>())
+        {
+            int classID = classData["id"];
+            std::string className = classData["name"];
+
+            classIDToName[classID] = className;
+            Serial.printf("Stored ID %d as class: %s\n", classID, className.c_str());
+        }
+
+        Serial.println("Cached all classes");
+    }
+    else
+    {
+        Serial.printf("Failed to send http response: %s\n", httpClient.errorToString(httpResponseCode).c_str());
+    }
+
+    httpClient.end();
 }
 
 bool IsUserAuthenticated()
