@@ -58,10 +58,9 @@ bool ConnectClientToUntis();
 
 bool AuthenticateUntis(String user, String password);
 void LogoutUntis();
-String GetTimeTableToday();
+JsonDocument GetTimeTableToday();
 
 bool IsUserAuthenticated();
-bool HandleAuthenticationError(JsonDocument jsonToCheck);
 
 void CacheSubjects();
 void CacheRooms();

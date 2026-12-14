@@ -25,10 +25,7 @@ void setup()
             CacheClasses();
             CacheSubjects(); // cache all id to name hashmaps for timetable name lookup
 
-            String timeTableString = GetTimeTableToday();
-            JsonDocument timeTableJson;
-
-            deserializeJson(timeTableJson, timeTableString);
+            JsonDocument timeTableJson = GetTimeTableToday();
 
             LogoutUntis();
         }

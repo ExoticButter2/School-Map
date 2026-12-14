@@ -1,9 +1,9 @@
 #include "WebuntisHandler.h"
 #include <ArduinoJson.h>
-#include <time.h>
 #include <TimeHandler.h>
 #include <Arduino.h>
 #include <Secrets.h>
+#include "WebuntisErrorHandler.h"
 
 bool ConnectClientToUntis()
 {
@@ -128,9 +128,9 @@ void LogoutUntis()
     }
 }
 
-String GetTimeTableToday()
+JsonDocument GetTimeTableToday()
 {
-    String timetable;
+    JsonDocument timetable;
 
     if (!IsUserAuthenticated())
         return timetable;
@@ -191,9 +191,9 @@ String GetTimeTableToday()
             String responseString = httpClient.getString();
             JsonDocument responseJson;
 
-            timetable = responseString;
-
             deserializeJson(responseJson, responseString);
+
+            timetable = responseJson;
 
             for (JsonObject period : responseJson["result"].as<JsonArray>())
             {
@@ -404,23 +404,6 @@ bool IsUserAuthenticated()
     }
 
     return authenticatedUser;
-}
-
-// true if authenticated, false if not
-bool HandleAuthenticationError(JsonDocument jsonToCheck) // cookies can expire
-{
-    if (jsonToCheck["error"]["code"] == -8509) // not authenticated
-    {
-        if (!AuthenticateUntis(Webuntis_User, Webuntis_Password))
-        {
-            Serial.println("Failed to handle authentication error");
-            return false;
-        }
-
-        Serial.println("Handled authentication error");
-    }
-
-    return true;
 }
 
 // void CheckForLimitError(JsonDocument jsonToCheck) only if actually needed (not sure if jsonrpc has rate limit)
