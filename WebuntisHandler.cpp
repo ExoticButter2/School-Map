@@ -145,7 +145,10 @@ JsonDocument GetTimeTableToday()
         struct tm timeInfo;
     
         if (!SetTimeInfo(&timeInfo))
+        {
+            httpClient.end();
             return timetable;
+        }
 
         char dateBuffer[9];
 
@@ -204,9 +207,18 @@ JsonDocument GetTimeTableToday()
                 Serial.printf("To: %d\n", period["endTime"].as<int>());
             }
 
-            if (!HandleAuthenticationError(responseJson))
+            AuthenticationErrorHandleResult result = HandleAuthenticationError(responseJson);
+
+            if (result == AuthenticationErrorHandleResult::SUCCESSFULLY_HANDLED)
             {
-                //timetable = GetTimeTableToday(); probably a better idea to NOT do it recursively
+                timetable = GetTimeTableToday();
+
+                httpClient.end();
+                return timetable;
+            }
+            else if (result == AuthenticationErrorHandleResult::FAILED)
+            {
+                httpClient.end();
                 return timetable;
             }
 
@@ -258,8 +270,18 @@ void CacheSubjects()
         responseString = httpClient.getString();
         deserializeJson(responseJson, responseString);
 
-        if (!HandleAuthenticationError(responseJson))
+        AuthenticationErrorHandleResult result = HandleAuthenticationError(responseJson);
+
+        if (result == AuthenticationErrorHandleResult::SUCCESSFULLY_HANDLED)
+        {
+            CacheSubjects();
             return;
+        }
+        else if (result == AuthenticationErrorHandleResult::FAILED)
+        {
+            httpClient.end();
+            return;
+        }
 
         serializeJsonPretty(responseJson, responseString);
 
@@ -319,8 +341,18 @@ void CacheRooms()
         responseString = httpClient.getString();
         deserializeJson(responseJson, responseString);
 
-        if (!HandleAuthenticationError(responseJson))
+        AuthenticationErrorHandleResult result = HandleAuthenticationError(responseJson);
+
+        if (result == AuthenticationErrorHandleResult::SUCCESSFULLY_HANDLED)
+        {
+            CacheRooms();
             return;
+        }
+        else if (result == AuthenticationErrorHandleResult::FAILED)
+        {
+            httpClient.end();
+            return;
+        }
 
         for (JsonObject room : responseJson["result"].as<JsonArray>())
         {
@@ -374,8 +406,18 @@ void CacheClasses()
         responseString = httpClient.getString();
         deserializeJson(responseJson, responseString);
 
-        if (!HandleAuthenticationError(responseJson))
+        AuthenticationErrorHandleResult result = HandleAuthenticationError(responseJson);
+
+        if (result == AuthenticationErrorHandleResult::SUCCESSFULLY_HANDLED)
+        {
+            CacheClasses();
             return;
+        }
+        else if (result == AuthenticationErrorHandleResult::FAILED)
+        {
+            httpClient.end();
+            return;
+        }
 
         for (JsonObject classData : responseJson["result"].as<JsonArray>())
         {
