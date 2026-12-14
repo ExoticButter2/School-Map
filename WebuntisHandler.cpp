@@ -73,14 +73,17 @@ bool AuthenticateUntis(String user, String password)
             Serial.printf("Session ID: %s\n", sessionID.c_str());
             Serial.printf("Person Type: %s\n", String(personType).c_str());
             Serial.printf("Person ID: %s\n", String(personID).c_str());
+            httpClient.end();
+
+            return true;
         }
         else
         {
             Serial.printf("Failed to send http response: %s\n", httpClient.errorToString(httpResponseCode).c_str());
-        }
+            httpClient.end();
 
-        httpClient.end();
-        return true;
+            return false;
+        }
     }
 }
 
@@ -203,7 +206,7 @@ String GetTimeTableToday()
 
             if (!HandleAuthenticationError(responseJson))
             {
-                timetable = GetTimeTableToday();
+                //timetable = GetTimeTableToday(); probably a better idea to NOT do it recursively
                 return timetable;
             }
 
@@ -254,6 +257,9 @@ void CacheSubjects()
 
         responseString = httpClient.getString();
         deserializeJson(responseJson, responseString);
+
+        if (!HandleAuthenticationError(responseJson))
+            return;
 
         serializeJsonPretty(responseJson, responseString);
 
@@ -313,6 +319,9 @@ void CacheRooms()
         responseString = httpClient.getString();
         deserializeJson(responseJson, responseString);
 
+        if (!HandleAuthenticationError(responseJson))
+            return;
+
         for (JsonObject room : responseJson["result"].as<JsonArray>())
         {
             int roomID = room["id"];
@@ -365,6 +374,9 @@ void CacheClasses()
         responseString = httpClient.getString();
         deserializeJson(responseJson, responseString);
 
+        if (!HandleAuthenticationError(responseJson))
+            return;
+
         for (JsonObject classData : responseJson["result"].as<JsonArray>())
         {
             int classID = classData["id"];
@@ -399,8 +411,13 @@ bool HandleAuthenticationError(JsonDocument jsonToCheck) // cookies can expire
 {
     if (jsonToCheck["error"]["code"] == -8509) // not authenticated
     {
-        AuthenticateUntis(Webuntis_User, Webuntis_Password);
-        return false;
+        if (!AuthenticateUntis(Webuntis_User, Webuntis_Password))
+        {
+            Serial.println("Failed to handle authentication error");
+            return false;
+        }
+
+        Serial.println("Handled authentication error");
     }
 
     return true;
