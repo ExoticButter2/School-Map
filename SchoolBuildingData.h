@@ -1,0 +1,4 @@
+#ifndef SCHOOL_BUILDING_DATA
+#define SCHOOL_BUILDING_DATA
+
+#endif

@@ -7,6 +7,6 @@
 
 Room CreateRoom(const Coordinates& coordinates, int height, int width, const std::string& name);
 Floor CreateFloor(const std::vector<Room> rooms);
-Building CreateBuilding(std::vector<Floor> floors);
+Building CreateBuilding(std::vector<Floor> floors, std::string name);
 
 #endif

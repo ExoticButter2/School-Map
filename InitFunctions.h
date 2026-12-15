@@ -6,16 +6,11 @@
 #include "CoordinateData.h"
 #include <string>
 
-typedef void (*OnTouchCallback)(void);
-
 extern TFT_eSPI* tft;
 extern XPT2046_Touchscreen* touchScreen;
 
-extern OnTouchCallback onTouchCallbackFunction;
-
 void InitializeDisplay();
-bool InitializeTouchScreen(OnTouchCallback onTouch);
+bool InitializeTouchScreen();
 void InitializeWiFi(String wifi_SSID, String wifi_Password);
-std::unordered_map<std::string, Building> InitializeBuildings();
 
 #endif

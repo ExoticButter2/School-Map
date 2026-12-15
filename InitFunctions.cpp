@@ -10,7 +10,6 @@
 TFT_eSPI* tft;
 XPT2046_Touchscreen* touchScreen;
 
-OnTouchCallback onTouchCallbackFunction = nullptr;
 SPIClass touchScreenSpi(VSPI);
 
 void InitializeDisplay()
@@ -26,10 +25,8 @@ void InitializeDisplay()
     Serial.println("Initialized Display");
 }
 
-bool InitializeTouchScreen(OnTouchCallback onTouch)
+bool InitializeTouchScreen()
 {
-    onTouchCallbackFunction = onTouch;
-
     touchScreen = new XPT2046_Touchscreen(TS_CS);
 
     if (!touchScreenSpi.begin(TS_CLK, TS_DOUT, TS_DIN, TS_CS))
@@ -74,9 +71,9 @@ void InitializeWiFi(String wifi_SSID, String wifi_Password)
     Serial.println("Connected to WiFi");
 }
 
-std::unordered_map<std::string, Building> InitializeBuildings()
-{
-    std::unordered_map<std::string, Building> buildings;
+// std::unordered_map<std::string, Building> InitializeBuildings()
+// {
+//     std::unordered_map<std::string, Building> buildings;
 
-    return buildings;
-}
+//     return buildings;
+// }

@@ -16,7 +16,7 @@ void setup()
     InitializeWiFi(WIFI_SSID, WIFI_Password);
 
     SyncTime();
-
+    
     if (ConnectClientToUntis())
     {
         if (AuthenticateUntis(Webuntis_User, Webuntis_Password))
@@ -26,6 +26,8 @@ void setup()
             CacheSubjects(); // cache all id to name hashmaps for timetable name lookup
 
             JsonDocument timeTableJson = GetTimeTableToday();
+
+
 
             LogoutUntis();
         }
@@ -42,6 +44,22 @@ void setup()
     // InitializeTouchScreen(OnTouch);
 
     // std::unordered_map<std::string, Building> buildings = InitializeBuildings();
+}
+
+void RefreshTimetableData()
+{
+    if (ConnectClientToUntis())
+    {
+        if (AuthenticateUntis(Webuntis_User, Webuntis_Password))
+        {
+            JsonDocument timeTableJson = GetTimeTableToday();
+
+            LogoutUntis();
+        }
+        
+        client.stop();
+        Serial.println("Ended connection");
+    }
 }
 
 void loop()

@@ -1,10 +1,22 @@
 #include "TouchFunctions.h"
 #include "InitFunctions.h"
+#include "CoordinateData.h"
 
-void DragScreen(int x, int y)
-{
+bool touchedLastCheck = false;
+
+int previousX = 0;
+int previousY = 0;
+
+bool dragging = false;
+
+ulong timeSinceLastTouch = 0;
+
+Coordinates dragOffset;
+
+// void DragScreen(int x, int y)
+// {
     
-}
+// }
 
 void OnTouch()
 {
@@ -42,13 +54,35 @@ void OnTouch()
     // Serial.printf("%luHz\n", 1000000UL / elapsedTime); // in seconds
 }
 
+void OnPress()
+{
+
+}
+
+void OnRelease()
+{
+
+}
+
 void CheckForTouch()
 {
     if (touchScreen->touched())
     {
-        if (onTouchCallbackFunction != nullptr)
+        if (!touchedLastCheck)
         {
-            onTouchCallbackFunction();
+            OnPress();
         }
+
+        touchedLastCheck = true;
+    }
+    else
+    {
+        if (touchedLastCheck)
+        {
+            OnRelease();
+        }
+
+        touchedLastCheck = false;
+        dragging = false;
     }
 }
